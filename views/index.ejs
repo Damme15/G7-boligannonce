@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boligannoncer - Forside</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>Boligannoncer</h1>
+        <p>Din lokale ejendomsmægler</p>
+    </header>
+
+    <main>
+        <!-- Oversigt over boliger -->
+        <section class="listings-section">
+            <h2>Aktuelle boliger til salg</h2>
+
+            <% if (boliger.length === 0) { %>
+                <p class="no-results">Ingen boligannoncer fundet.</p>
+            <% } else { %>
+                <div class="listings-grid">
+                    <div class="listing-header">
+                        <span>Adresse</span>
+                        <span>Størrelse</span>
+                        <span>Visninger</span>
+                        <span>Pris</span>
+                    </div>
+                    <% boliger.forEach(bolig => { %>
+                        <a href="/listing/<%= bolig.id %>" class="listing-row">
+                            <span class="listing-adresse"><%= bolig.adresse %></span>
+                            <span class="listing-stoerrelse"><%= bolig.stoerrelse %> m²</span>
+                            <span class="listing-visninger"><%= bolig.antal_visninger %></span>
+                            <span class="listing-pris"><%= bolig.pris.toLocaleString('da-DK') %> kr.</span>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } %>
+        </section>
+
+        <!-- Formular til at tilføje ny boligannonce -->
+        <section class="add-section">
+            <h2>Tilføj ny boligannonce</h2>
+            <form id="add-listing-form">
+                <div class="form-group">
+                    <label for="adresse">Adresse</label>
+                    <input type="text" id="adresse" name="adresse" required
+                           placeholder="F.eks. Strandvejen 42, 2900 Hellerup">
+                </div>
+
+                <div class="form-group">
+                    <label for="boligtype">Boligtype</label>
+                    <select id="boligtype" name="boligtype" required>
+                        <option value="">Vælg boligtype</option>
+                        <option value="villa">Villa</option>
+                        <option value="lejlighed">Lejlighed</option>
+                        <option value="rækkehus">Rækkehus</option>
+                        <option value="ejerlejlighed">Ejerlejlighed</option>
+                        <option value="andelsbolig">Andelsbolig</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pris">Pris (kr.)</label>
+                        <input type="number" id="pris" name="pris" required min="0"
+                               placeholder="F.eks. 3500000">
+                    </div>
+                    <div class="form-group">
+                        <label for="stoerrelse">Størrelse (m²)</label>
+                        <input type="number" id="stoerrelse" name="stoerrelse" required min="1"
+                               placeholder="F.eks. 120">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="antal_vaerelser">Antal værelser</label>
+                        <input type="number" id="antal_vaerelser" name="antal_vaerelser" required min="1"
+                               placeholder="F.eks. 4">
+                    </div>
+                    <div class="form-group">
+                        <label for="opfoerelsesaar">Opførelsesår</label>
+                        <input type="number" id="opfoerelsesaar" name="opfoerelsesaar" required
+                               min="1800" max="2026" placeholder="F.eks. 1965">
+                    </div>
+                </div>
+
+                <button type="submit">Tilføj annonce</button>
+            </form>
+            <div id="form-message" class="form-message"></div>
+        </section>
+    </main>
+
+    <!-- Klient-side script til formular-håndtering -->
+    <script>
+        document.getElementById('add-listing-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {
+                adresse: document.getElementById('adresse').value,
+                boligtype: document.getElementById('boligtype').value,
+                pris: document.getElementById('pris').value,
+                stoerrelse: document.getElementById('stoerrelse').value,
+                antal_vaerelser: document.getElementById('antal_vaerelser').value,
+                opfoerelsesaar: document.getElementById('opfoerelsesaar').value
+            };
+
+            try {
+                const response = await fetch('/add-listing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                const messageDiv = document.getElementById('form-message');
+
+                if (result.success) {
+                    messageDiv.textContent = result.message;
+                    messageDiv.className = 'form-message success';
+                    document.getElementById('add-listing-form').reset();
+                    // Genindlæs siden efter 1 sekund for at se den nye annonce
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    messageDiv.textContent = result.message;
+                    messageDiv.className = 'form-message error';
+                }
+            } catch (err) {
+                const messageDiv = document.getElementById('form-message');
+                messageDiv.textContent = 'Der opstod en netværksfejl.';
+                messageDiv.className = 'form-message error';
+            }
+        });
+    </script>
+</body>
+</html>

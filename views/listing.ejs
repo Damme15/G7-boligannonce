@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= bolig.adresse %> - Boligannonce</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>Boligannonce</h1>
+        <p><a href="/">← Tilbage til oversigten</a></p>
+    </header>
+
+    <main>
+        <section class="detail-section">
+            <div class="detail-header">
+                <h2><%= bolig.adresse %></h2>
+                <span class="status-badge <%= bolig.aktiv ? 'active' : 'sold' %>">
+                    <%= bolig.aktiv ? 'Aktiv' : 'Solgt' %>
+                </span>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-card">
+                    <span class="detail-label">Boligtype</span>
+                    <span class="detail-value"><%= bolig.boligtype.charAt(0).toUpperCase() + bolig.boligtype.slice(1) %></span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Pris</span>
+                    <span class="detail-value price"><%= bolig.pris.toLocaleString('da-DK') %> kr.</span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Størrelse</span>
+                    <span class="detail-value"><%= bolig.stoerrelse %> m²</span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Pris per m²</span>
+                    <span class="detail-value"><%= bolig.prisPerKvm.toLocaleString('da-DK') %> kr./m²</span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Antal værelser</span>
+                    <span class="detail-value"><%= bolig.antal_vaerelser %></span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Opførelsesår</span>
+                    <span class="detail-value"><%= bolig.opfoerelsesaar %></span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Oprettet</span>
+                    <span class="detail-value"><%= new Date(bolig.oprettet_dato).toLocaleDateString('da-DK') %></span>
+                </div>
+
+                <div class="detail-card">
+                    <span class="detail-label">Antal visninger</span>
+                    <span class="detail-value"><%= bolig.antal_visninger %></span>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
